@@ -900,10 +900,10 @@ def _hybrid_sub_query_limit(
     default RRF reranker the window is raised to DEFAULT_HYBRID_RANK_WINDOW so
     that a smaller page does not change the fused ranking (#4758). Custom and
     model rerankers keep the caller's `limit + offset` budget, since every
-    candidate is sent to them, and an empty page never gets the floor. The
-    window saturates at ``2**32 - 1``, as the Rust hybrid path does with
-    ``saturating_add``, so a page past that many candidates per side comes back
-    short.
+    candidate is sent to them, and an empty page never gets the floor. Python
+    caps the window at ``2**32 - 1``, the largest value accepted by its
+    u32 binding. The Rust hybrid path instead saturates at ``usize::MAX``, so on
+    64-bit systems the Rust and TypeScript window is not capped at ``2**32 - 1``.
     """
     window = min(limit + offset, _U32_MAX)
     if limit > 0 and (reranker is None or type(reranker) is RRFReranker):

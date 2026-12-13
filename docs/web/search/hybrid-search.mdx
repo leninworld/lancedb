@@ -291,7 +291,9 @@ candidates before rank fusion, `max(limit + offset, 50)`, so for windows where
 different ranking. This candidate floor is separate from `limit()`, which only
 controls how many fused results are returned (default 10). Custom and model
 rerankers keep receiving `limit + offset` candidates per side, so raise
-`limit()` if you want them to score a wider window. An async hybrid query with
+`limit()` if you want them to score a wider window. In Python, each side's
+candidate window is capped at `2**32 - 1`, so a page past that many candidates
+per side comes back short. An async hybrid query with
 `limit(0)` raises a `ValueError` before any search runs, with or without an
 offset. In the Rust and TypeScript APIs, with a positive `limit()` and
 `offset()`, each side fetches `limit + offset` candidates before reranking and
